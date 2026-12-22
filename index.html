@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HöniPixels — Hönikaynia Studios</title>
+<style>
+@import url('https://fonts.cdnfonts.com/css/minecraftia');
+:root{--bg:#20252b;--panel:#2b323a;--panel2:#353e48;--line:#48535f;--text:#f2f2e9;--muted:#aeb8c2;--gold:#e4b94f;--blue:#78a9c9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:12px 'Minecraftia',Arial,sans-serif;-webkit-font-smoothing:none}
+button,input,select{font:inherit;color:inherit}button{background:var(--panel2);border:1px solid var(--line);padding:8px 9px;cursor:pointer}button:hover{border-color:var(--gold);background:#414b56}button:disabled{opacity:.35;cursor:not-allowed}
+header{height:48px;display:flex;align-items:center;gap:18px;padding:0 14px;background:#171b20;border-bottom:1px solid var(--line)}
+.logo{font-size:16px;color:var(--gold);letter-spacing:1px}.version{color:var(--muted);font-size:9px}header .spacer{flex:1}
+main{height:calc(100vh - 48px);display:grid;grid-template-columns:190px minmax(250px,1fr) 260px;min-height:450px}
+aside{background:var(--panel);padding:12px;overflow:auto}aside.left{border-right:1px solid var(--line)}aside.right{border-left:1px solid var(--line)}
+h3{font-size:10px;color:var(--muted);font-weight:normal;margin:5px 0 10px;text-transform:uppercase;letter-spacing:1px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tool.active{outline:2px solid var(--gold);background:#4b4534}.tool{min-height:38px;text-align:left}
+kbd{font:9px Arial;color:var(--muted);float:right;border:1px solid #66717c;padding:2px 4px}
+.section{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+.swatches{display:flex;gap:7px}.swatch{flex:1;height:44px;padding:4px;text-align:left;border:2px solid var(--line);position:relative}.swatch.active{border:2px solid var(--gold)}.swatch span{display:block;font:9px Arial;color:#111;text-shadow:0 1px #fff8}
+.colourrow{display:flex;gap:6px;margin-top:8px}.colourrow input[type=color]{width:42px;height:34px;padding:2px;background:var(--panel2);border:1px solid var(--line)}.colourrow input[type=text]{min-width:0;width:100%;background:#171b20;border:1px solid var(--line);padding:7px}
+label{display:block;color:var(--muted);font-size:9px;margin:9px 0 5px}select,input[type=number]{background:#171b20;border:1px solid var(--line);padding:7px;width:100%}
+.workspace{display:flex;flex-direction:column;min-width:0;background:#1d2228}.toolbar{height:43px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:5px 10px;flex-wrap:wrap}.toolbar button{padding:6px 8px}.toolbar .spacer{flex:1}
+.stage{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background-color:#20252b;background-image:radial-gradient(#303943 1px,transparent 1px);background-size:18px 18px;touch-action:none}
+#paint{image-rendering:pixelated;image-rendering:crisp-edges;box-shadow:0 4px 22px #0009;cursor:crosshair;background:#fff}
+#overlay{position:absolute;pointer-events:none;image-rendering:pixelated}
+.dropnote{position:absolute;bottom:12px;color:#8f9ba7;font:10px Arial;pointer-events:none}
+.status{height:28px;border-top:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 10px;color:var(--muted);font:10px Arial}
+#previewWrap{background:#1b2025;border:1px solid var(--line);padding:8px;overflow:hidden}
+#preview{width:100%;height:auto;image-rendering:pixelated;display:block;background-color:#858585;background-image:linear-gradient(45deg,#aaa 25%,transparent 25%),linear-gradient(-45deg,#aaa 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#aaa 75%),linear-gradient(-45deg,transparent 75%,#aaa 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0}
+.canvaslist{display:flex;flex-direction:column;gap:5px}.canvasitem{display:flex;gap:5px;align-items:center}.canvasitem button:first-child{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.canvasitem .selected{border-color:var(--gold);background:#494333}
+.row{display:flex;gap:6px}.row>*{flex:1}.small{font:10px Arial;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:850px){main{grid-template-columns:150px minmax(180px,1fr)}aside.right{display:none}.logo{font-size:13px}}
+@media(max-width:560px){main{grid-template-columns:112px minmax(160px,1fr)}aside{padding:7px}.tools{grid-template-columns:1fr}.toolbar{height:auto;min-height:43px}.version{display:none}}
+</style>
+</head>
+<body>
+<header><div class="logo">HöniPixels</div><div class="version">HÖNIKAYNIA STUDIOS · 1.0</div><div class="spacer"></div><button id="newBtn">New</button><button id="importBtn">Import PNG</button><button id="exportBtn">Export PNG</button><button id="zipBtn">Export ZIP</button><input id="fileInput" type="file" accept="image/png" multiple hidden></header>
+<main>
+<aside class="left">
+<h3>Tools</h3>
+<div class="tools">
+<button class="tool active" data-tool="pencil">Pencil <kbd>P</kbd></button><button class="tool" data-tool="eraser">Rubber <kbd>R</kbd></button>
+<button class="tool" data-tool="bucket">Bucket <kbd>B</kbd></button><button class="tool" data-tool="darken">Darken <kbd>D</kbd></button>
+<button class="tool" data-tool="lighten">Lighten <kbd>L</kbd></button><button class="tool" data-tool="select">Select <kbd>S</kbd></button>
+<button class="tool" data-tool="move">Move <kbd>M</kbd></button>
+</div>
+<div class="section"><h3>Colour slots <span class="small">(X to cycle)</span></h3><div class="swatches" id="swatches"></div>
+<div class="colourrow"><input id="colour" type="color" value="#5b8c5a"><input id="hex" type="text" value="#5B8C5A" maxlength="7" aria-label="HEX colour"></div>
+<button id="applyHex" style="width:100%;margin-top:6px">Apply HEX</button></div>
+<div class="section"><h3>Canvas size</h3><label>Preset</label><select id="sizePreset"><option>4</option><option selected>8</option><option>16</option><option>32</option><option>64</option><option>128</option></select>
+<div class="row" style="margin-top:7px"><button id="resizeBtn">Resize</button><button id="clearBtn">Clear</button></div>
+<p class="small">Resizing keeps the top-left portion of your artwork.</p></div>
+<div class="section"><h3>History</h3><div class="row"><button id="undoBtn">↶ Undo</button><button id="redoBtn">↷ Redo</button></div></div>
+</aside>
+<section class="workspace">
+<div class="toolbar"><button id="zoomOut">−</button><input id="zoom" type="range" min="4" max="48" value="24" style="width:110px"><button id="zoomIn">+</button><span id="zoomLabel" class="small">24×</span><span class="spacer"></span><button id="gridBtn">Grid: On</button><button id="fitBtn">Fit</button></div>
+<div class="stage" id="stage"><canvas id="paint" width="192" height="192"></canvas><canvas id="overlay" width="192" height="192"></canvas><div class="dropnote">Drop a PNG here to import · Space + drag to pan</div></div>
+<div class="status"><span id="dimensions">8 × 8 px</span><span id="coordinates">x: — y: —</span><span id="toolStatus">Pencil</span><span id="saveStatus">Autosaved locally</span></div>
+</section>
+<aside class="right">
+<h3>Texture preview · 2 × 2</h3><div id="previewWrap"><canvas id="preview" width="256" height="256"></canvas></div>
+<p class="small">Four copies of the selected texture, tiled edge-to-edge. Look for visible seams.</p>
+<div class="section"><h3>Canvases</h3><div class="canvaslist" id="canvasList"></div><button id="addCanvas" style="width:100%;margin-top:8px">+ New canvas</button></div>
+<div class="section"><h3>Selection</h3><p class="small">Select: drag a rectangle. Move: drag the selected area. Press Escape to clear selection.</p><button id="deselectBtn" style="width:100%">Deselect</button></div>
+</aside>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), paint=$('paint'),ctx=paint.getContext('2d'),overlay=$('overlay'),octx=overlay.getContext('2d'),preview=$('preview'),pctx=preview.getContext('2d'),stage=$('stage');
+[ctx,octx,pctx].forEach(c=>{c.imageSmoothingEnabled=false});
+let docs=[],active=0,tool='pencil',slot=0,slots=['#5B8C5A','#D5A64A','#6D9DBB'],zoom=24,grid=true,drag=false,space=false,last=null,selection=null,moveBuffer=null,panStart=null,history=[],future=[];
+const makeDoc=(name='Untitled',w=8,h=8,data=null)=>({name,w,h,data:data||new Uint8ClampedArray(w*h*4)});
+function current(){return docs[active]}
+function snapshot(){history.push(current().data.slice());if(history.length>60)history.shift();future=[];updateHistory()}
+function updateHistory(){$('undoBtn').disabled=!history.length;$('redoBtn').disabled=!future.length}
+function autosave(){try{localStorage.setItem('honipixels-project',JSON.stringify(docs.map(d=>({name:d.name,w:d.w,h:d.h,data:Array.from(d.data)}))));$('saveStatus').textContent='Autosaved locally'}catch(e){$('saveStatus').textContent='Autosave unavailable'}}
+function rgba(hex){return [parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16),255]}
+function render(){const d=current();paint.width=d.w;paint.height=d.h;const im=ctx.createImageData(d.w,d.h);im.data.set(d.data);ctx.putImageData(im,0,0);paint.style.width=(d.w*zoom)+'px';paint.style.height=(d.h*zoom)+'px';overlay.width=d.w;overlay.height=d.h;overlay.style.width=paint.style.width;overlay.style.height=paint.style.height;drawOverlay();drawPreview();$('dimensions').textContent=`${d.w} × ${d.h} px`;$('zoom').value=zoom;$('zoomLabel').textContent=zoom+'×';$('sizePreset').value=[4,8,16,32,64,128].includes(d.w)&&d.w===d.h?d.w:'custom';renderList();autosave()}
+function drawPreview(){const d=current(),scale=Math.min(128/d.w,128/d.h);preview.width=d.w*2;preview.height=d.h*2;const im=new ImageData(new Uint8ClampedArray(d.data),d.w,d.h);const temp=document.createElement('canvas');temp.width=d.w;temp.height=d.h;temp.getContext('2d').putImageData(im,0,0);pctx.clearRect(0,0,preview.width,preview.height);for(let y=0;y<2;y++)for(let x=0;x<2;x++)pctx.drawImage(temp,x*d.w,y*d.h)}
+function drawOverlay(){octx.clearRect(0,0,overlay.width,overlay.height);if(grid&&zoom>=12){octx.strokeStyle='rgba(0,0,0,.25)';octx.lineWidth=.035;octx.beginPath();for(let x=0;x<=overlay.width;x++){octx.moveTo(x,0);octx.lineTo(x,overlay.height)}for(let y=0;y<=overlay.height;y++){octx.moveTo(0,y);octx.lineTo(overlay.width,y)}octx.stroke()}if(selection){octx.strokeStyle='#ffe07a';octx.lineWidth=.12;octx.setLineDash([.3,.2]);octx.strokeRect(selection.x+.05,selection.y+.05,selection.w-.1,selection.h-.1);octx.setLineDash([])}}
+function renderList(){$('canvasList').innerHTML='';docs.forEach((d,i)=>{const row=document.createElement('div');row.className='canvasitem';const b=document.createElement('button');b.textContent=d.name;b.className=i===active?'selected':'';b.onclick=()=>switchDoc(i);const dup=document.createElement('button');dup.textContent='⧉';dup.title='Duplicate';dup.onclick=()=>duplicate(i);const del=document.createElement('button');del.textContent='×';del.title='Delete';del.disabled=docs.length===1;del.onclick=()=>removeDoc(i);row.append(b,dup,del);$('canvasList').append(row)})}
+function switchDoc(i){active=i;history=[];future=[];selection=null;render();updateHistory()}
+function duplicate(i){const d=docs[i];docs.splice(i+1,0,makeDoc(d.name+' copy',d.w,d.h,d.data.slice()));switchDoc(i+1)}
+function removeDoc(i){if(docs.length===1)return;if(!confirm('Delete '+docs[i].name+'?'))return;docs.splice(i,1);switchDoc(Math.min(active,docs.length-1))}
+function setTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));$('toolStatus').textContent=t[0].toUpperCase()+t.slice(1)}
+function coords(e){const r=paint.getBoundingClientRect();return {x:Math.floor((e.clientX-r.left)/r.width*current().w),y:Math.floor((e.clientY-r.top)/r.height*current().h)}}
+function index(x,y){return (y*current().w+x)*4}
+function put(x,y,col){const d=current();if(x<0||y<0||x>=d.w||y>=d.h)return;const i=index(x,y);d.data.set(col,i)}
+function get(x,y){const i=index(x,y);return Array.from(current().data.slice(i,i+4))}
+function same(a,b){return a.every((v,i)=>v===b[i])}
+function flood(x,y){const d=current(),target=get(x,y),replacement=rgba(slots[slot]);if(same(target,replacement))return;const stack=[[x,y]],seen=new Set();while(stack.length){const [cx,cy]=stack.pop(),key=cy*d.w+cx;if(cx<0||cy<0||cx>=d.w||cy>=d.h||seen.has(key)||!same(get(cx,cy),target))continue;seen.add(key);put(cx,cy,replacement);stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1])}}
+function applyAt(x,y){if(x<0||y<0||x>=current().w||y>=current().h)return;if(tool==='bucket'){flood(x,y);return}let c=get(x,y);if(tool==='eraser')put(x,y,[0,0,0,0]);else if(tool==='darken'||tool==='lighten'){const f=tool==='darken'?.82:1.18;put(x,y,[Math.min(255,Math.round(c[0]*f)),Math.min(255,Math.round(c[1]*f)),Math.min(255,Math.round(c[2]*f)),c[3]])}else put(x,y,rgba(slots[slot]))}
+function pointerDown(e){if(e.button!==0)return;if(space){panStart={x:e.clientX,y:e.clientY};stage.setPointerCapture(e.pointerId);return}const pt=coords(e);if(tool==='select'){drag=true;last=pt;selection={x:pt.x,y:pt.y,w:1,h:1};drawOverlay();return}if(tool==='move'&&selection){drag=true;last=pt;moveBuffer=copySelection();snapshot();return}snapshot();drag=true;last=pt;applyAt(pt.x,pt.y);render()}
+function copySelection(){const d=current(),s=selection,out=[];for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)out.push({x,y,c:get(s.x+x,s.y+y)});return out}
+function pointerMove(e){const pt=coords(e);$('coordinates').textContent=`x: ${pt.x} y: ${pt.y}`;if(panStart){stage.scrollLeft-=e.clientX-panStart.x;stage.scrollTop-=e.clientY-panStart.y;panStart={x:e.clientX,y:e.clientY};return}if(!drag)return;if(tool==='select'){selection={x:Math.min(last.x,pt.x),y:Math.min(last.y,pt.y),w:Math.abs(pt.x-last.x)+1,h:Math.abs(pt.y-last.y)+1};drawOverlay()}else if(tool==='move'&&moveBuffer){const dx=pt.x-last.x,dy=pt.y-last.y;const d=current();for(let y=0;y<selection.h;y++)for(let x=0;x<selection.w;x++)put(selection.x+x,selection.y+y,[0,0,0,0]);moveBuffer.forEach(p=>put(selection.x+p.x+dx,selection.y+p.y+dy,p.c));selection.x+=dx;selection.y+=dy;last=pt;render()}else{applyAt(pt.x,pt.y);render()}}
+function pointerUp(){drag=false;panStart=null;moveBuffer=null;autosave()}
+paint.addEventListener('pointerdown',pointerDown);paint.addEventListener('pointermove',pointerMove);window.addEventListener('pointerup',pointerUp);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(4,Math.min(48,zoom+(e.deltaY<0?2:-2)));render()},{passive:false});
+stage.addEventListener('dragover',e=>{e.preventDefault()});stage.addEventListener('drop',e=>{e.preventDefault();importFiles([...e.dataTransfer.files])});
+function updateSlots(){const el=$('swatches');el.innerHTML='';slots.forEach((c,i)=>{const b=document.createElement('button');b.className='swatch'+(i===slot?' active':'');b.style.background=c;b.innerHTML=`<span>${i+1}</span>`;b.onclick=()=>{slot=i;syncColour();updateSlots()};el.append(b)})}
+function syncColour(){$('colour').value=slots[slot];$('hex').value=slots[slot].toUpperCase()}
+$('colour').oninput=e=>{slots[slot]=e.target.value;syncColour();updateSlots()};$('applyHex').onclick=()=>{let v=$('hex').value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){slots[slot]=v.toUpperCase();syncColour();updateSlots()}else alert('Enter a HEX colour such as #5B8C5A.')};
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>setTool(b.dataset.tool));
+$('zoom').oninput=e=>{zoom=+e.target.value;render()};$('zoomIn').onclick=()=>{zoom=Math.min(48,zoom+2);render()};$('zoomOut').onclick=()=>{zoom=Math.max(4,zoom-2);render()};$('fitBtn').onclick=()=>{zoom=Math.max(4,Math.min(48,Math.floor(Math.min((stage.clientWidth-50)/current().w,(stage.clientHeight-50)/current().h))));render()};
+$('gridBtn').onclick=()=>{grid=!grid;$('gridBtn').textContent='Grid: '+(grid?'On':'Off');drawOverlay()};
+$('clearBtn').onclick=()=>{if(!confirm('Clear this canvas?'))return;snapshot();current().data.fill(0);render()};
+$('resizeBtn').onclick=()=>{const n=+$('sizePreset').value;if(!n)return;const d=current(),a=new Uint8ClampedArray(n*n*4);for(let y=0;y<Math.min(n,d.h);y++)for(let x=0;x<Math.min(n,d.w);x++){const si=(y*d.w+x)*4,di=(y*n+x)*4;a.set(d.data.slice(si,si+4),di)}snapshot();d.w=n;d.h=n;d.data=a;selection=null;render()};
+function addNew(){const n=makeDoc('Untitled '+(docs.length+1),8,8);docs.push(n);switchDoc(docs.length-1)}
+$('newBtn').onclick=addNew;$('addCanvas').onclick=addNew;
+$('undoBtn').onclick=()=>{if(!history.length)return;future.push(current().data.slice());current().data=history.pop();render();updateHistory()};
+$('redoBtn').onclick=()=>{if(!future.length)return;history.push(current().data.slice());current().data=future.pop();render();updateHistory()};
+$('deselectBtn').onclick=()=>{selection=null;drawOverlay()};
+$('importBtn').onclick=()=>$('fileInput').click();
+function importFiles(files){files.filter(f=>f.type==='image/png'||f.name.toLowerCase().endsWith('.png')).forEach(file=>{const url=URL.createObjectURL(file),img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;const cc=c.getContext('2d');cc.drawImage(img,0,0);const data=cc.getImageData(0,0,c.width,c.height).data;docs.push(makeDoc(file.name.replace(/\.png$/i,''),c.width,c.height,new Uint8ClampedArray(data)));switchDoc(docs.length-1);URL.revokeObjectURL(url)};img.src=url})}
+$('fileInput').onchange=e=>importFiles([...e.target.files]);
+function exportOne(d){const c=document.createElement('canvas');c.width=d.w;c.height=d.h;c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(d.data),d.w,d.h),0,0);return new Promise(resolve=>c.toBlob(resolve,'image/png'))}
+function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+$('exportBtn').onclick=async()=>{const blob=await exportOne(current());download(blob,(current().name||'texture')+'.png')};
+// Minimal ZIP writer using uncompressed entries; no external libraries required.
+function crc32(bytes){let c=-1;for(const b of bytes){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^(-(c&1)&0xedb88320)}return(c^-1)>>>0}
+function u16(n){return[n&255,(n>>>8)&255]}function u32(n){return[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255]}
+async function zip(files){let locals=[],centrals=[],offset=0;for(const f of files){const name=new TextEncoder().encode(f.name),data=new Uint8Array(await f.blob.arrayBuffer()),crc=crc32(data);const local=new Uint8Array([...u32(0x04034b50),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...name,...data]);locals.push(local);const central=new Uint8Array([...u32(0x02014b50),...u16(20),...u16(20),...u16(0),...u16(0),...u16(0),...u16(0),...u32(crc),...u32(data.length),...u32(data.length),...u16(name.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...name]);centrals.push(central);offset+=local.length}const centralSize=centrals.reduce((a,b)=>a+b.length,0),end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(files.length),...u16(files.length),...u32(centralSize),...u32(offset),...u16(0)]);return new Blob([...locals,...centrals,end],{type:'application/zip'})}
+$('zipBtn').onclick=async()=>{const files=[];for(const d of docs)files.push({name:(d.name||'texture').replace(/[\\/:*?"<>|]/g,'_')+'.png',blob:await exportOne(d)});download(await zip(files),'HoeniPixels-textures.zip')};
+window.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;if(e.code==='Space'){space=true;e.preventDefault()}if(e.key==='Escape'){selection=null;drawOverlay()}const k=e.key.toLowerCase(),map={p:'pencil',r:'eraser',b:'bucket',d:'darken',l:'lighten',s:'select',m:'move'};if(map[k])setTool(map[k]);if(k==='x'){slot=(slot+1)%3;syncColour();updateSlots()}if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();$('undoBtn').click()}if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();$('redoBtn').click()}});
+window.addEventListener('keyup',e=>{if(e.code==='Space')space=false});
+try{const saved=JSON.parse(localStorage.getItem('honipixels-project')||'null');if(saved?.length)docs=saved.map(d=>makeDoc(d.name,d.w,d.h,new Uint8ClampedArray(d.data)))}catch(e){}
+if(!docs.length)docs=[makeDoc()];updateSlots();syncColour();render();updateHistory();
+})();
+</script>
+</body>
+</html>
